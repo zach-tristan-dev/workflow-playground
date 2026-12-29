@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Workflow Playground · Kyeree Industries</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f4f5f0; color: #132f32; font: 16px/1.5 system-ui, sans-serif }
+    main { margin: auto; max-width: 1110px; padding: 4% 5% }
+    header, nav, .actions, .line, .mark { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap }
+    .mark { gap: 3px; transform: skewX(-22deg); margin: 0 4px }
+    .mark i { width: 6px; height: 18px; background: currentColor }
+    header, h3 { font: 600 .8rem/1.5 ui-monospace, Consolas, monospace; text-transform: uppercase; letter-spacing: .09em; color: #116450 }
+    h1 { font-size: clamp(2.25rem, 5.4vw, 3.9rem); line-height: 1.1; letter-spacing: -.055em; margin: .48em 0 .3em }
+    h2 { font-size: 1.55rem; line-height: 1.25; letter-spacing: -.03em; margin: 0 0 .65rem }
+    p { margin: 0 0 1rem; color: #456064; max-width: 650px }
+    nav { gap: 0; border-bottom: 1px solid #ccd6d1; margin: 1.25rem 0 }
+    button, select, textarea {
+      font: inherit; border: 1px solid #b9c9c4; border-radius: 8px;
+      background: white; color: inherit; padding: .65rem .9rem; max-width: 100%;
+    }
+    button, select { cursor: pointer }
+    button { font-size: .92rem; font-weight: 600 }
+    nav button { border: 0; border-radius: 0; border-bottom: 3px solid transparent; background: transparent; color: #48615f }
+    nav button[aria-pressed="true"] { color: #095944; border-color: #087861 }
+    button:hover { background: #e1eee8 }
+    button.primary { color: white; background: #0d6555; border-color: #0d6555 }
+    button.primary:hover { background: #084538 }
+    :focus-visible { outline: 3px solid #b3551c; outline-offset: 3px }
+    .line { justify-content: space-between }
+    .workspace { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.1rem }
+    .sheet, aside { padding: clamp(1.15rem, 2.6vw, 2rem); border-radius: 16px }
+    .sheet { background: white; border: 1px solid #dce4de; min-width: 0 }
+    aside { color: #e9fff8; background: #113c3e }
+    h3 { margin: 0 0 .9rem }
+    aside h3 { color: #99e5cc }
+    ul { padding: 0; list-style: none; margin: 0 }
+    li { padding: .75rem 0; border-top: 1px solid #366060; font-size: .96rem }
+    li:first-child { color: #a6f5d8 }
+    .actions { margin-top: 1.1rem }
+    output { display: block; border-radius: 8px; padding: .8rem 1rem; margin-top: 1.15rem; background: #e3f4e9; color: #125544; font-weight: 500 }
+    label { display: block; font-size: .9rem; margin-bottom: .4rem; font-weight: 600 }
+    select, textarea { width: 100% }
+    textarea { min-height: 6rem; resize: vertical }
+    footer { margin-top: 1rem; color: #526966; font-size: .9rem }
+    #reset { border: 0; background: none; text-decoration: underline; color: #164b43 }
+    @media (max-width: 740px) {
+      main { padding: 1.8rem 5% }
+      .workspace { grid-template-columns: 1fr }
+      nav button { padding: .7rem .45rem; font-size: .84rem }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Kyeree Industries</header>
+    <h1>Workflow Playground</h1>
+    <p>Test what happens when a quote arrives twice, a date is missing or a draft times out. All three examples run offline.</p>
+    <nav aria-label="Scenarios">
+      <button aria-controls="quotes" aria-pressed="true">Quote review</button>
+      <button aria-controls="dates" aria-pressed="false">Renewals</button>
+      <button aria-controls="drafts" aria-pressed="false">Draft recovery</button>
+    </nav>
+    <div class="workspace">
+      <div class="sheet">
+        <section id="quotes">
+          <h2>Should we follow up?</h2>
+          <p>Receive the same quote twice. Record a reply, then try receiving it again.</p>
+          <label for="quote">Sample enquiry</label>
+          <select id="quote">
+            <option value="Q101">Q101 · Piano tuning</option>
+            <option value="Q102">Q102 · Studio cleaning</option>
+            <option value="Q103">Q103 · Stand design</option>
+          </select>
+          <div class="actions">
+            <button class="primary" id="receive">Receive quote</button>
+            <button id="reply">Record reply</button>
+            <button id="book">Book</button>
+          </div>
+          <output id="queue">No quotes received.</output>
+        </section>
+        <section id="dates" hidden>
+          <h2>Which renewals need a review?</h2>
+          <p>Today is 15 April in this example. The review window includes the next seven days.</p>
+          <label for="expiry">Contract end date</label>
+          <select id="expiry">
+            <option value="">Unknown</option>
+            <option value="-1">14 April</option>
+            <option value="0">15 April</option>
+            <option value="7">22 April</option>
+            <option value="8">23 April</option>
+          </select>
+          <output id="review">Ask for the missing date.</output>
+        </section>
+        <section id="drafts" hidden>
+          <h2>Retry a draft</h2>
+          <p>The first attempt simulates a timeout. Retry to review and edit the template.</p>
+          <label for="brief">Sample request</label>
+          <textarea id="brief" maxlength="240">Arrange a colour sample for the exhibition stand.</textarea>
+          <div class="actions"><button class="primary" id="draft">Prepare draft</button></div>
+          <output id="result">Ready to prepare a draft.</output>
+          <div id="editor" hidden>
+            <label for="copy">Review draft</label>
+            <textarea id="copy"></textarea>
+          </div>
+        </section>
+      </div>
+      <aside>
+        <h3>Recent activity</h3>
+        <ul id="log" aria-label="Latest six events"><li>Waiting for your first action.</li></ul>
+      </aside>
+    </div>
+    <footer class="line">Fictional examples · Nothing is saved or sent.<button id="reset">Reset examples</button></footer>
+  </main>
+  <script>
+    'use strict';
+    const byId = id => document.getElementById(id);
+    const historyList = byId('log');
+    const quotes = new Map();
+    let attempts = 0;
+    let hasEvents = false;
+
+    function log(message) {
+      if (!hasEvents) historyList.replaceChildren();
+      hasEvents = true;
+      const item = document.createElement('li');
+      item.textContent = message;
+      historyList.prepend(item);
+      if (historyList.children.length > 6) historyList.lastElementChild.remove();
+    }
+
+    const tabs = document.querySelectorAll('nav button');
+    function selectScenario(selected) {
+      for (const tab of tabs) {
+        tab.setAttribute('aria-pressed', String(tab === selected));
+        byId(tab.getAttribute('aria-controls')).hidden = tab !== selected;
+      }
+    }
+    for (const tab of tabs) tab.onclick = () => selectScenario(tab);
+
+    function showQueue(message) {
+      const pending = [...quotes].filter(([, state]) => state === 'pending').map(([id]) => id);
+      byId('queue').textContent = message + (pending.length
+        ? ' For review: ' + pending.join(', ') + '.'
+        : ' No pending drafts.');
+    }
+
+    function applyEvent(next) {
+      const id = byId('quote').value;
+      const current = quotes.get(id);
+      let message;
+      if (current === 'booked' || current === 'answered') {
+        message = 'Already ' + current + '. Event ignored.';
+      } else if (current === 'pending' && next === 'pending') {
+        message = 'Duplicate ignored.';
+      } else {
+        quotes.set(id, next);
+        message = {pending: 'Quote received.', answered: 'Reply recorded.', booked: 'Booking recorded.'}[next];
+      }
+      log(id + ' · ' + message);
+      showQueue(id + ' · ' + message);
+    }
+    byId('receive').onclick = () => applyEvent('pending');
+    byId('reply').onclick = () => applyEvent('answered');
+    byId('book').onclick = () => applyEvent('booked');
+    byId('quote').onchange = event => {
+      const id = event.target.value;
+      showQueue(id + ' · ' + (quotes.get(id) || 'No event yet') + '.');
+    };
+
+    byId('expiry').onchange = event => {
+      const delta = event.target.value;
+      const decision = delta === '' ? 'Ask for the missing date.'
+        : Number(delta) < 0 ? 'Overdue.'
+        : Number(delta) <= 7 ? 'Review now.' : 'Review later.';
+      byId('review').textContent = decision;
+      log(event.target.selectedOptions[0].textContent + ' · ' + decision);
+    };
+
+    byId('draft').onclick = () => {
+      const brief = byId('brief').value.trim();
+      if (!brief) {
+        byId('result').textContent = 'Enter a sample request first.';
+        return;
+      }
+      attempts++;
+      if (attempts === 1) {
+        byId('result').textContent = 'Simulated timeout. The request is still here.';
+        byId('draft').textContent = 'Retry';
+        log('Draft · Request retained after timeout.');
+      } else {
+        byId('copy').value = 'Could you confirm the details for this request?\n\n' + brief;
+        byId('editor').hidden = false;
+        byId('brief').readOnly = true;
+        byId('draft').hidden = true;
+        byId('result').textContent = 'Draft ready for review. Edit the text below.';
+        log('Draft · Template prepared for review.');
+      }
+    };
+
+    byId('reset').onclick = () => {
+      quotes.clear();
+      attempts = 0;
+      hasEvents = false;
+      historyList.replaceChildren(document.createElement('li'));
+      historyList.firstChild.textContent = 'Waiting for your first action.';
+      byId('quote').selectedIndex = byId('expiry').selectedIndex = 0;
+      byId('queue').textContent = 'No quotes received.';
+      byId('review').textContent = 'Ask for the missing date.';
+      byId('brief').value = byId('brief').defaultValue;
+      byId('brief').readOnly = false;
+      byId('copy').value = '';
+      byId('editor').hidden = true;
+      byId('draft').hidden = false;
+      byId('draft').textContent = 'Prepare draft';
+      byId('result').textContent = 'Ready to prepare a draft.';
+      selectScenario(tabs[0]);
+    };
+  </script>
+</body>
+</html>
